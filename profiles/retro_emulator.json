@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "name": "TS Binge+ — Retro Emulator",
+  "description": "Classic D-Pad-first mapping for RetroArch, SNES/NES/GBA/PS1 emulators using TS Binge+ (06E7:8125).",
+  "mode": "xbox360",
+  "device": {
+    "name": "TS Binge+",
+    "vid": "0x06E7",
+    "pid": "0x8125",
+    "match_by": "vid_pid"
+  },
+  "settings": {
+    "dpad_as_left_stick": false,
+    "mouse_speed": 12.0,
+    "scroll_speed": 1.0
+  },
+  "mappings": {
+    "KB:VK_0x26": { "action": "DPAD_UP", "label": "D-Pad Up" },
+    "KB:VK_0x28": { "action": "DPAD_DOWN", "label": "D-Pad Down" },
+    "KB:VK_0x25": { "action": "DPAD_LEFT", "label": "D-Pad Left" },
+    "KB:VK_0x27": { "action": "DPAD_RIGHT", "label": "D-Pad Right" },
+    "HID:0x000C:0x0042": { "action": "DPAD_UP", "label": "Menu Up" },
+    "HID:0x000C:0x0043": { "action": "DPAD_DOWN", "label": "Menu Down" },
+    "HID:0x000C:0x0044": { "action": "DPAD_LEFT", "label": "Menu Left" },
+    "HID:0x000C:0x0045": { "action": "DPAD_RIGHT", "label": "Menu Right" },
+    "KB:VK_0x0D": { "action": "A", "label": "Select / OK (A)" },
+    "HID:0x000C:0x0041": { "action": "A", "label": "Menu Pick (A)" },
+    "KB:VK_0x1B": { "action": "B", "label": "Back / Escape (B)" },
+    "KB:VK_0x08": { "action": "B", "label": "Back (B)" },
+    "KB:VK_0xA6": { "action": "B", "label": "Browser Back (B)" },
+    "HID:0x000C:0x0224": { "action": "B", "label": "AC Back (B)" },
+    "HID:0x000C:0x0046": { "action": "B", "label": "Menu Escape (B)" },
+    "KB:VK_0x31": { "action": "X", "label": "Button 1 (X)" },
+    "KB:VK_0x32": { "action": "Y", "label": "Button 2 (Y)" },
+    "KB:VK_0x33": { "action": "LB", "label": "Button 3 (LB/L)" },
+    "KB:VK_0x34": { "action": "RB", "label": "Button 4 (RB/R)" },
+    "KB:VK_0x35": { "action": "LT", "label": "Button 5 (LT)" },
+    "KB:VK_0x36": { "action": "RT", "label": "Button 6 (RT)" },
+    "KB:VK_0x30": { "action": "START", "label": "Button 0 (Start)" },
+    "KB:VK_0x39": { "action": "BACK", "label": "Button 9 (Select)" },
+    "HID:0x000C:0x0060": { "action": "BACK", "label": "Info (Select)" },
+    "HID:0x000C:0x00CD": { "action": "START", "label": "Play/Pause (Start)" },
+    "KB:VK_0x24": { "action": "GUIDE", "label": "Home (Menu)" },
+    "HID:0x000C:0x0223": { "action": "GUIDE", "label": "AC Home (Menu)" }
+  }
+}

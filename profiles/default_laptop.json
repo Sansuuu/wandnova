@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "name": "TS Binge+ — Laptop Mouse & Media",
+  "description": "Mouse cursor, clicks, scroll, and media control mode for Windows desktop use.",
+  "mode": "laptop",
+  "device": {
+    "name": "TS Binge+",
+    "vid": "0x06E7",
+    "pid": "0x8125",
+    "match_by": "vid_pid"
+  },
+  "settings": {
+    "dpad_as_left_stick": false,
+    "mouse_speed": 14.0,
+    "scroll_speed": 2.0
+  },
+  "mappings": {
+    "KB:VK_0x26": { "action": "MOUSE_UP", "label": "D-Pad Up (Cursor Up)" },
+    "KB:VK_0x28": { "action": "MOUSE_DOWN", "label": "D-Pad Down (Cursor Down)" },
+    "KB:VK_0x25": { "action": "MOUSE_LEFT_MOVE", "label": "D-Pad Left (Cursor Left)" },
+    "KB:VK_0x27": { "action": "MOUSE_RIGHT_MOVE", "label": "D-Pad Right (Cursor Right)" },
+    "KB:VK_0x0D": { "action": "MOUSE_LEFT", "label": "Select / OK (Left Click)" },
+    "KB:VK_0x1B": { "action": "MOUSE_RIGHT", "label": "Back (Right Click)" },
+    "KB:VK_0xA6": { "action": "MOUSE_RIGHT", "label": "Browser Back (Right Click)" },
+    "HID:0x000C:0x0224": { "action": "MOUSE_RIGHT", "label": "AC Back (Right Click)" },
+    "KB:VK_0x21": { "action": "SCROLL_UP", "label": "Channel Up (Scroll Up)" },
+    "KB:VK_0x22": { "action": "SCROLL_DOWN", "label": "Channel Down (Scroll Down)" },
+    "HID:0x000C:0x009C": { "action": "SCROLL_UP", "label": "Channel+ (Scroll Up)" },
+    "HID:0x000C:0x009D": { "action": "SCROLL_DOWN", "label": "Channel- (Scroll Down)" },
+    "HID:0x000C:0x00E9": { "action": "VOLUME_UP", "label": "Volume Up" },
+    "HID:0x000C:0x00EA": { "action": "VOLUME_DOWN", "label": "Volume Down" },
+    "HID:0x000C:0x00E2": { "action": "VOLUME_MUTE", "label": "Mute" },
+    "HID:0x000C:0x00CD": { "action": "MEDIA_PLAY_PAUSE", "label": "Play/Pause" },
+    "KB:VK_0xB3": { "action": "MEDIA_PLAY_PAUSE", "label": "Play/Pause" },
+    "HID:0x000C:0x00B5": { "action": "MEDIA_NEXT", "label": "Next Track" },
+    "HID:0x000C:0x00B6": { "action": "MEDIA_PREV", "label": "Previous Track" },
+    "KB:VK_0x30": { "action": "MOUSE_MIDDLE", "label": "Button 0 (Middle Click)" },
+    "KB:VK_0x31": { "action": "KEY_SPACE", "label": "Button 1 (Space)" },
+    "KB:VK_0x32": { "action": "KEY_ENTER", "label": "Button 2 (Enter)" },
+    "KB:VK_0x33": { "action": "KEY_ESC", "label": "Button 3 (Esc)" },
+    "KB:VK_0x34": { "action": "KEY_ALT_TAB", "label": "Button 4 (Alt+Tab)" },
+    "KB:VK_0x35": { "action": "KEY_F11", "label": "Button 5 (Fullscreen F11)" },
+    "KB:VK_0x36": { "action": "KEY_WIN_D", "label": "Button 6 (Show Desktop)" },
+    "KB:VK_0x24": { "action": "KEY_WIN", "label": "Home (Windows Key)" },
+    "HID:0x000C:0x0223": { "action": "KEY_WIN", "label": "AC Home (Windows Key)" }
+  }
+}

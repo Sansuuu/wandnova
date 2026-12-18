@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "name": "TS Binge+ — DualShock 4",
+  "description": "Default PlayStation DualShock 4 mapping for the Tata Play Binge+ Bluetooth LE remote (06E7:8125).",
+  "mode": "ds4",
+  "device": {
+    "name": "TS Binge+",
+    "vid": "0x06E7",
+    "pid": "0x8125",
+    "match_by": "vid_pid"
+  },
+  "settings": {
+    "dpad_as_left_stick": false,
+    "mouse_speed": 12.0,
+    "scroll_speed": 1.0
+  },
+  "mappings": {
+    "KB:VK_0x26": { "action": "DPAD_UP", "label": "D-Pad Up" },
+    "KB:VK_0x28": { "action": "DPAD_DOWN", "label": "D-Pad Down" },
+    "KB:VK_0x25": { "action": "DPAD_LEFT", "label": "D-Pad Left" },
+    "KB:VK_0x27": { "action": "DPAD_RIGHT", "label": "D-Pad Right" },
+    "KB:VK_0x0D": { "action": "CROSS", "label": "Select / OK (Cross)" },
+    "KB:VK_0x1B": { "action": "CIRCLE", "label": "Back / Escape (Circle)" },
+    "KB:VK_0x08": { "action": "CIRCLE", "label": "Back (Circle)" },
+    "KB:VK_0xA6": { "action": "CIRCLE", "label": "Browser Back (Circle)" },
+    "HID:0x000C:0x0224": { "action": "CIRCLE", "label": "AC Back (Circle)" },
+    "HID:0x000C:0x0046": { "action": "CIRCLE", "label": "Menu Escape (Circle)" },
+    "HID:0x000C:0x0042": { "action": "DPAD_UP", "label": "Menu Up" },
+    "HID:0x000C:0x0043": { "action": "DPAD_DOWN", "label": "Menu Down" },
+    "HID:0x000C:0x0044": { "action": "DPAD_LEFT", "label": "Menu Left" },
+    "HID:0x000C:0x0045": { "action": "DPAD_RIGHT", "label": "Menu Right" },
+    "HID:0x000C:0x0041": { "action": "CROSS", "label": "Menu Pick (Cross)" },
+    "KB:VK_0x31": { "action": "SQUARE", "label": "Button 1 (Square)" },
+    "KB:VK_0x32": { "action": "TRIANGLE", "label": "Button 2 (Triangle)" },
+    "KB:VK_0x33": { "action": "L1", "label": "Button 3 (L1)" },
+    "KB:VK_0x34": { "action": "R1", "label": "Button 4 (R1)" },
+    "KB:VK_0x35": { "action": "L2", "label": "Button 5 (L2)" },
+    "KB:VK_0x36": { "action": "R2", "label": "Button 6 (R2)" },
+    "KB:VK_0x37": { "action": "L3", "label": "Button 7 (L3)" },
+    "KB:VK_0x38": { "action": "R3", "label": "Button 8 (R3)" },
+    "KB:VK_0x39": { "action": "SHARE", "label": "Button 9 (Share)" },
+    "KB:VK_0x30": { "action": "OPTIONS", "label": "Button 0 (Options)" },
+    "KB:VK_0x24": { "action": "PS", "label": "Home (PS)" },
+    "KB:VK_0xAC": { "action": "PS", "label": "Browser Home (PS)" },
+    "HID:0x000C:0x0223": { "action": "PS", "label": "AC Home (PS)" },
+    "HID:0x000C:0x00CD": { "action": "OPTIONS", "label": "Play/Pause (Options)" },
+    "KB:VK_0xB3": { "action": "OPTIONS", "label": "Media Play/Pause (Options)" },
+    "KB:VK_0x21": { "action": "R1", "label": "Channel Up (R1)" },
+    "KB:VK_0x22": { "action": "L1", "label": "Channel Down (L1)" },
+    "HID:0x000C:0x009C": { "action": "R1", "label": "Channel Increment (R1)" },
+    "HID:0x000C:0x009D": { "action": "L1", "label": "Channel Decrement (L1)" }
+  }
+}
