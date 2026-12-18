@@ -49,7 +49,7 @@ from core.settings import AppSettings, load_settings, save_settings
 
 def test_version_and_structs() -> None:
     assert __app_name__ == "WandNova"
-    assert __version__ == "1.0.0"
+    assert __version__ == "1.0.1"
     assert ctypes.sizeof(RAWINPUTHEADER) == 24
     assert ctypes.sizeof(RAWKEYBOARD) == 16
     assert ctypes.sizeof(RAWHID_HEADER) == 8
@@ -229,8 +229,18 @@ def test_key_blocker_safety_and_forwarding() -> None:
     blocker.set_enabled(True)
     blocker.start()
     assert blocker._hook_handle is not None
+    assert blocker._dispatch_thread is not None and blocker._dispatch_thread.is_alive()
+    # Real async dispatch queue forwards VK_1 press & release off the hook thread
+    import ctypes
+    from core.key_blocker import KBDLLHOOKSTRUCT
+
+    kb = KBDLLHOOKSTRUCT(vkCode=0x31, scanCode=0x02, flags=0, time=0, dwExtraInfo=0)
+    assert blocker._low_level_proc(0, 0x0100, ctypes.addressof(kb)) == 1
+    assert blocker._low_level_proc(0, 0x0101, ctypes.addressof(kb)) == 1
     blocker.stop()
     assert blocker._hook_handle is None
+    assert blocker._dispatch_thread is None
+    assert seen[-2:] == [("KB:VK_0x31", "X", True), ("KB:VK_0x31", "X", False)]
     bridge.stop()
 
 
@@ -332,6 +342,18 @@ def test_gui_window_all_tabs_and_persistence(tmp_path: Path) -> None:
     # Emergency failsafe slot unchecks blocking and stops controller cleanly
     win._block_digits_cb.setChecked(True)
     win._block_keys_cb.setChecked(True)
+    # In Laptop mode, key blocker must stay OFF automatically while running
+    win._select_mode("laptop")
+    win._toggle_running()
+    app.processEvents()
+    assert win._blocker is None
+    assert len(win._bridge.suppressed_vks) == 0
+    # Switching to Xbox 360 or DS4 immediately enables key blocker & forwards keys
+    for mode in ("xbox360", "ds4"):
+        win._select_mode(mode)
+        app.processEvents()
+        assert win._blocker is not None and win._blocker.enabled is True
+        assert 0x31 in win._bridge.suppressed_vks
     win._on_failsafe_ui()
     assert win._block_digits_cb.isChecked() is False
     assert win._block_keys_cb.isChecked() is False
@@ -342,6 +364,6 @@ def test_gui_window_all_tabs_and_persistence(tmp_path: Path) -> None:
     assert cfg.is_file()
     saved = load_settings(cfg)
     assert saved.mouse_speed == 25.0
-    assert saved.last_mode == "xbox360"
+    assert saved.last_mode == "ds4"
     assert saved.custom_blocked_vks == [0x20, 0x32]
     assert win._listener is None

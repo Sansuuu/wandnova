@@ -186,42 +186,45 @@ def main(argv: Optional[list[str]] = None) -> int:
         print("Remote  : Listening to first active HID/keyboard device (no VID:PID filter).")
 
     blocker: Optional[KeyBlocker] = None
+    failsafe_triggered = False
     if (args.block_keys or args.block_digits) and not args.dry_run:
-        target_vks: set[int] = set()
-        if args.block_keys:
-            target_vks |= extract_profile_vks(profile.mappings.keys())
-        if args.block_digits:
-            target_vks |= set(DIGIT_VKS)
+        if bridge.active_mode == "laptop":
+            print("Blocking: Skipped in LAPTOP mode (laptop keyboard keys stay normal).")
+        else:
+            target_vks: set[int] = set()
+            if args.block_keys:
+                target_vks |= extract_profile_vks(profile.mappings.keys())
+            if args.block_digits:
+                target_vks |= set(DIGIT_VKS)
 
-        failsafe_triggered = False
+            def on_toggle(on: bool) -> None:
+                if on and blocker is not None:
+                    bridge.suppressed_vks = set(blocker.blocked_vks)
+                else:
+                    bridge.suppressed_vks.clear()
+                print(
+                    f"  [BLOCKER] {'ACTIVE (blocked keys forwarded to controller only)' if on else 'PAUSED (keys pass through to Windows)'}"
+                )
 
-        def on_toggle(on: bool) -> None:
-            if on and blocker is not None:
-                bridge.suppressed_vks = set(blocker.blocked_vks)
-            else:
+            def on_failsafe() -> None:
+                nonlocal failsafe_triggered
+                failsafe_triggered = True
                 bridge.suppressed_vks.clear()
-            print(
-                f"  [BLOCKER] {'ACTIVE (blocked keys forwarded to controller only)' if on else 'PAUSED (keys pass through to Windows)'}"
+                print("\n  [FAILSAFE] Ctrl+Shift+Alt+R pressed — stopping engine & restoring keys!")
+
+            blocker = KeyBlocker(
+                target_vks,
+                on_blocked_key=lambda ev: bridge.handle_event(ev, from_blocker=True),
+                on_toggle=on_toggle,
+                on_failsafe=on_failsafe,
+                on_error=lambda msg: print(f"  [ERROR] {msg}"),
             )
-
-        def on_failsafe() -> None:
-            nonlocal failsafe_triggered
-            failsafe_triggered = True
-            bridge.suppressed_vks.clear()
-            print("\n  [FAILSAFE] Ctrl+Shift+Alt+R pressed — stopping engine & restoring keys!")
-
-        blocker = KeyBlocker(
-            target_vks,
-            on_blocked_key=lambda ev: bridge.handle_event(ev, from_blocker=True),
-            on_toggle=on_toggle,
-            on_failsafe=on_failsafe,
-        )
-        blocker.start()
-        bridge.suppressed_vks = set(blocker.blocked_vks)
-        blocked_labels = ", ".join(get_vk_name(vk) for vk in sorted(blocker.blocked_vks))
-        print(f"Blocking: ACTIVE ({len(blocker.blocked_vks)} key(s): {blocked_labels})")
-        print("          Swallowed keys still drive the virtual controller (no double-fire).")
-        print("          Hotkeys: Ctrl+Shift+B (pause blocking) | Ctrl+Shift+Alt+R (emergency stop).")
+            blocker.start()
+            bridge.suppressed_vks = set(blocker.blocked_vks)
+            blocked_labels = ", ".join(get_vk_name(vk) for vk in sorted(blocker.blocked_vks))
+            print(f"Blocking: ACTIVE ({len(blocker.blocked_vks)} key(s): {blocked_labels})")
+            print("          Swallowed keys still drive the virtual controller (no double-fire).")
+            print("          Hotkeys: Ctrl+Shift+B (pause blocking) | Ctrl+Shift+Alt+R (emergency stop).")
     elif bridge.active_mode in ("xbox360", "ds4"):
         print(
             "(Tip: if a game reacts to 1/2 as keyboard keys, add --block-digits or --block-keys.)"

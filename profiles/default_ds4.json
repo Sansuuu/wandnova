@@ -48,6 +48,9 @@
     "KB:VK_0x21": { "action": "R1", "label": "Channel Up (R1)" },
     "KB:VK_0x22": { "action": "L1", "label": "Channel Down (L1)" },
     "HID:0x000C:0x009C": { "action": "R1", "label": "Channel Increment (R1)" },
-    "HID:0x000C:0x009D": { "action": "L1", "label": "Channel Decrement (L1)" }
+    "HID:0x000C:0x009D": { "action": "L1", "label": "Channel Decrement (L1)" },
+    "HID:0x000C:0x00E9": { "action": "R2", "label": "Volume Up (R2)" },
+    "HID:0x000C:0x00EA": { "action": "L2", "label": "Volume Down (L2)" },
+    "HID:0x000C:0x00E2": { "action": "SHARE", "label": "Mute (Share)" }
   }
 }

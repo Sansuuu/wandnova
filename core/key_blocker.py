@@ -23,10 +23,11 @@ Limitation:
 from __future__ import annotations
 
 import ctypes
+import queue
 import threading
 import time
 from ctypes import wintypes
-from typing import Callable, Iterable, Optional
+from typing import Any, Callable, Iterable, Optional
 
 from core.device_manager import RIM_TYPEKEYBOARD, DeviceInfo
 from core.hid_usages import get_vk_name
@@ -198,6 +199,7 @@ class KeyBlocker:
         on_blocked_key: Optional[BlockedKeyCallback] = None,
         on_toggle: Optional[Callable[[bool], None]] = None,
         on_failsafe: Optional[Callable[[], None]] = None,
+        on_error: Optional[Callable[[str], None]] = None,
     ) -> None:
         self.blocked_vks: frozenset[int] = frozenset(
             int(vk) for vk in blocked_vks if int(vk) not in NEVER_BLOCK_VKS
@@ -206,9 +208,12 @@ class KeyBlocker:
         self._on_blocked_key = on_blocked_key
         self._on_toggle = on_toggle
         self._on_failsafe = on_failsafe
+        self._on_error = on_error
 
         self._hook_handle: Optional[int] = None
         self._thread: Optional[threading.Thread] = None
+        self._dispatch_thread: Optional[threading.Thread] = None
+        self._dispatch_queue: queue.SimpleQueue[Any] = queue.SimpleQueue()
         self._thread_id: int = 0
         self._ready = threading.Event()
         self._startup_error: Optional[BaseException] = None
@@ -217,6 +222,51 @@ class KeyBlocker:
         self._failsafe_chord_down = False
         self._down_keys: dict[int, tuple[int, bool]] = {}  # vk -> (scan_code, is_extended)
 
+    def _report_error(self, message: str) -> None:
+        if self._on_error is not None:
+            try:
+                self._on_error(message)
+            except Exception:
+                pass
+
+    def _dispatch_loop(self) -> None:
+        """Process forwarded key events off the WH_KEYBOARD_LL hook thread."""
+        while True:
+            item = self._dispatch_queue.get()
+            if item is None:
+                break
+            kind = item[0]
+            try:
+                if kind == "key":
+                    _, vk, scan_code, is_extended, pressed = item
+                    self._emit_key_event(vk, scan_code, is_extended, pressed)
+                elif kind == "toggle":
+                    if self._on_toggle is not None:
+                        self._on_toggle(item[1])
+                elif kind == "failsafe":
+                    if self._on_failsafe is not None:
+                        self._on_failsafe()
+            except Exception as exc:
+                self._report_error(f"KeyBlocker dispatch error: {exc}")
+
+    def _enqueue_or_run(self, item: tuple[Any, ...]) -> None:
+        if self._dispatch_thread is not None and self._dispatch_thread.is_alive():
+            self._dispatch_queue.put(item)
+            return
+        kind = item[0]
+        try:
+            if kind == "key":
+                _, vk, scan_code, is_extended, pressed = item
+                self._emit_key_event(vk, scan_code, is_extended, pressed)
+            elif kind == "toggle":
+                if self._on_toggle is not None:
+                    self._on_toggle(item[1])
+            elif kind == "failsafe":
+                if self._on_failsafe is not None:
+                    self._on_failsafe()
+        except Exception as exc:
+            self._report_error(f"KeyBlocker error: {exc}")
+
     def start(self, timeout: float = 3.0) -> None:
         if not self.blocked_vks:
             return
@@ -224,6 +274,10 @@ class KeyBlocker:
             return
         self._ready.clear()
         self._startup_error = None
+        self._dispatch_thread = threading.Thread(
+            target=self._dispatch_loop, name="WandNovaKeyDispatch", daemon=True
+        )
+        self._dispatch_thread.start()
         self._thread = threading.Thread(
             target=self._run_hook_loop, name="WandNovaKeyBlocker", daemon=True
         )
@@ -256,7 +310,7 @@ class KeyBlocker:
         held = list(self._down_keys.items())
         self._down_keys.clear()
         for vk, (scan_code, is_extended) in held:
-            self._emit_key_event(vk, scan_code, is_extended, False)
+            self._enqueue_or_run(("key", vk, scan_code, is_extended, False))
 
     def stop(self, timeout: float = 2.0) -> None:
         self._release_all_down()
@@ -264,7 +318,11 @@ class KeyBlocker:
             _user32.PostThreadMessageW(self._thread_id, WM_QUIT, 0, 0)
         if self._thread and self._thread.is_alive():
             self._thread.join(timeout=timeout)
+        if self._dispatch_thread and self._dispatch_thread.is_alive():
+            self._dispatch_queue.put(None)
+            self._dispatch_thread.join(timeout=timeout)
         self._thread = None
+        self._dispatch_thread = None
         self._thread_id = 0
         self._hook_handle = None
 
@@ -273,11 +331,7 @@ class KeyBlocker:
         if not new_state and self.enabled:
             self._release_all_down()
         self.enabled = new_state
-        if self._on_toggle is not None:
-            try:
-                self._on_toggle(self.enabled)
-            except Exception:
-                pass
+        self._enqueue_or_run(("toggle", self.enabled))
 
     def toggle(self) -> bool:
         self.set_enabled(not self.enabled)
@@ -298,11 +352,7 @@ class KeyBlocker:
                 if is_keydown and not self._failsafe_chord_down:
                     self._failsafe_chord_down = True
                     self.set_enabled(False)
-                    if self._on_failsafe is not None:
-                        try:
-                            self._on_failsafe()
-                        except Exception:
-                            pass
+                    self._enqueue_or_run(("failsafe",))
                 elif not is_keydown:
                     self._failsafe_chord_down = False
                 return True
@@ -348,10 +398,10 @@ class KeyBlocker:
                         # Suppress OS auto-repeat spam while the button is held down.
                         if vk not in self._down_keys:
                             self._down_keys[vk] = (scan_code, is_extended)
-                            self._emit_key_event(vk, scan_code, is_extended, True)
+                            self._enqueue_or_run(("key", vk, scan_code, is_extended, True))
                     else:
                         prev = self._down_keys.pop(vk, (scan_code, is_extended))
-                        self._emit_key_event(vk, prev[0], prev[1], False)
+                        self._enqueue_or_run(("key", vk, prev[0], prev[1], False))
                     return 1
 
         return _user32.CallNextHookEx(self._hook_handle, n_code, wparam, lparam)

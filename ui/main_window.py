@@ -1138,6 +1138,7 @@ class MainWindow(QMainWindow):
             try:
                 self._bridge.switch_mode(mode)
                 self._visualizer.clear_pressed()
+                self._sync_blocker()
                 self._update_running_ui(True)
                 self._append_log(f"Switched mode to {mode.upper()}")
             except RuntimeError as exc:
@@ -1250,6 +1251,16 @@ class MainWindow(QMainWindow):
         if not self._running or self._bridge is None:
             self._stop_blocker()
             return
+        # Never block keyboard keys in Laptop Mouse / Media mode.
+        if self._active_mode == "laptop":
+            self._stop_blocker()
+            self._blocker_hint.setText(
+                "Key blocker: Disabled in Laptop Mouse mode (keys stay normal)"
+            )
+            self._blk_status_lbl.setText(
+                "Key Blocker: Disabled in Laptop Mouse mode (only active in Xbox 360 / PlayStation modes)."
+            )
+            return
         want_digits = self._block_digits_cb.isChecked()
         want_all = self._block_keys_cb.isChecked()
         want_custom = self._block_custom_cb.isChecked()
@@ -1277,6 +1288,7 @@ class MainWindow(QMainWindow):
             else None,
             on_toggle=lambda on: self._signals.blocker_toggled.emit(on),
             on_failsafe=lambda: self._signals.failsafe_triggered.emit(),
+            on_error=lambda msg: self._signals.engine_error.emit(msg),
         )
         try:
             self._blocker.start()
